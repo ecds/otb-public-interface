@@ -56,6 +56,21 @@ export const getTours = async (tenant: string) => {
   return response;
 };
 
+// A 404 from fetchData. The server renders without the visitor's cookies,
+// so an unpublished tour is a 404 there even for its authors; loaders treat
+// it as "nothing yet" and look again in the browser once signed in.
+export const isNotFound = (error: unknown) =>
+  (error as { init?: { status?: number } })?.init?.status === 404;
+
+export const unlessNotFound = async <T>(request: Promise<T>) => {
+  try {
+    return await request;
+  } catch (error) {
+    if (isNotFound(error)) return undefined;
+    throw error;
+  }
+};
+
 // Any failure, a 401 included, just means not signed in.
 export const isSignedIn = async () => {
   try {

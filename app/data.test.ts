@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchData, isSignedIn } from "./data";
+import { fetchData, isSignedIn, unlessNotFound } from "./data";
 
 const thrown = async (promise: Promise<unknown>) => {
   try {
@@ -56,5 +56,21 @@ describe("isSignedIn", () => {
   it("is true for a user", async () => {
     respond(new Response(JSON.stringify({ data: { id: "1" } })));
     expect(await isSignedIn()).toBe(true);
+  });
+});
+
+describe("unlessNotFound", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("turns a 404 into nothing", async () => {
+    respond(new Response("", { status: 404 }));
+    expect(await unlessNotFound(fetchData("/t"))).toBeUndefined();
+  });
+
+  it("still throws anything else", async () => {
+    respond(new Response("", { status: 500 }));
+    expect((await thrown(unlessNotFound(fetchData("/t")))).init?.status).toBe(
+      502,
+    );
   });
 });
