@@ -14,6 +14,7 @@ import {
   useNavigationType,
   Outlet,
   redirect,
+  data,
 } from "react-router";
 import StopList from "~/components/desktop/StopList";
 import TourFlatPages from "~/components/desktop/TourFlatPages";
@@ -27,7 +28,7 @@ import MainContent from "~/components/shared/MainContent";
 import Navbar from "~/components/shared/Navbar";
 import { requestContext, tenantContext } from "~/context";
 import { TourContext } from "~/contexts/TourContext";
-import { getTour, isSignedIn } from "~/data";
+import { getTour, isSignedIn, unlessNotFound } from "~/data";
 import { useDeviceContext } from "~/hooks/deviceContext";
 import { hasSetPreferences } from "~/utils/cookies";
 import { pageTitle } from "~/utils/pageTitle";
@@ -63,7 +64,8 @@ export const loader = async ({
   const tourParam = params.tour;
   const stopParam = params.stop;
 
-  const { tour, tour_set } = await getTour(tenant, params.tour);
+  const { tour, tour_set } =
+    (await unlessNotFound(getTour(tenant, params.tour))) ?? {};
 
   return { tenant, tour_set, tour, tourParam, stopParam };
 };
@@ -79,9 +81,9 @@ export async function clientLoader({ serverLoader }: ClientLoaderFunctionArgs) {
       serverData.tourParam,
     );
     return { ...serverData, tour_set, tour };
-  } else {
-    return { ...serverData };
   }
+  if (!serverData.tour) throw data("Not Found", { status: 404 });
+  return serverData;
 }
 
 clientLoader.hydrate = true as const;

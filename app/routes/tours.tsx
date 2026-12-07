@@ -9,14 +9,14 @@ import Analytics from "~/components/shared/Analytics";
 import TourCard from "~/components/shared/TourCard";
 import TourSetIntro from "~/components/shared/TourSetIntro";
 import { requestContext, tenantContext } from "~/context";
-import { getTours, isSignedIn } from "~/data";
+import { getTours, isSignedIn, unlessNotFound } from "~/data";
 import { toursBounds } from "~/utils/bounds";
 import type {
   ClientLoaderFunctionArgs,
   LoaderFunctionArgs,
   MetaFunction,
 } from "react-router";
-import type { TMapMarker , TTour, TTourSetPreview } from "~/types";
+import type { TMapMarker, TTour, TTourSetPreview } from "~/types";
 
 export const meta: MetaFunction = ({ matches }) => {
   const data = matches.find((m) => m.id === "routes/tours")?.loaderData as
@@ -34,8 +34,12 @@ export const loader = async ({ context }: LoaderFunctionArgs) => {
   if (!tenant) {
     throw redirect(`${request.protocol}://${process?.env.HOST}`);
   }
-  const { tour_set, tours }: { tour_set: TTourSetPreview; tours: TTour[] } =
-    await getTours(tenant);
+  // The API answers 404 when there's nothing published yet.
+  const {
+    tour_set,
+    tours = [],
+  }: { tour_set?: TTourSetPreview; tours?: TTour[] } =
+    (await unlessNotFound(getTours(tenant))) ?? {};
   return { tenant, tour_set, tours };
 };
 
@@ -43,8 +47,8 @@ export async function clientLoader({ serverLoader }: ClientLoaderFunctionArgs) {
   const { tenant, tour_set, tours } = await serverLoader<typeof loader>();
   const signedIn = await isSignedIn();
   if (signedIn) {
-    const { tours: allTours, tour_set: myTourSet } = await getTours(tenant);
-    return { tours: allTours, tour_set: myTourSet };
+    const mine = await unlessNotFound(getTours(tenant));
+    if (mine) return { tours: mine.tours, tour_set: mine.tour_set };
   }
   return { tour_set, tours };
 }

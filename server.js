@@ -9,6 +9,7 @@ import morgan from "morgan";
 import { RouterContextProvider } from "react-router";
 import { requestContext, tenantContext } from "./app/context.js";
 import { adminRedirectUrl } from "./app/utils/adminRedirect.js";
+import { isProbe } from "./app/utils/probe.js";
 
 const viteDevServer =
   process.env.NODE_ENV === "production"
@@ -124,6 +125,14 @@ if (viteDevServer) {
 app.use(express.static("build/client", { maxAge: "1h" }));
 
 app.use(morgan("tiny"));
+
+// Scanners probe for config files, dumps and dotfiles; turn them away
+// rather than rendering a page and asking the API for a tour by that name.
+app.use((req, res, next) => {
+  console.log("🚀 ~ req, res, next:", next);
+  if (isProbe(req.path)) res.status(404).end();
+  else next();
+});
 
 // handle SSR requests
 app.all("*", handler);
