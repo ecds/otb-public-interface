@@ -268,11 +268,14 @@ const Gallery = ({ media, path }: Props) => {
                           <FontAwesomeIcon icon={faArrowUpRightFromSquare} />
                         </a>
                       )}
-                      <CopyMediumLink
-                        filename={medium.filename}
-                        className="text-blue-400 hover:text-blue-300"
-                        path={path ?? ""}
-                      />
+                      {/* The link finds the medium by its filename. */}
+                      {medium.filename && (
+                        <CopyMediumLink
+                          filename={medium.filename}
+                          className="text-blue-400 hover:text-blue-300"
+                          path={path ?? ""}
+                        />
+                      )}
                     </div>
                   </figure>
                 )}

@@ -4,6 +4,10 @@ import { Link } from "react-router";
 import { modeIcon } from "~/utils/modeIcon";
 import type { TTour } from "~/types";
 
+// The API leaves the number off when there's no time, e.g. " driving".
+const hasTime = (words?: string) =>
+  (words?.trim().split(/\s+/).length ?? 0) > 1;
+
 interface Props {
   tour: TTour;
   className?: string;
@@ -35,18 +39,22 @@ const TourCard = ({ tour, className }: Props) => {
             </div>
             {tour.published ? (
               <>
-                <div>
-                  <FontAwesomeIcon icon={modeIcon(tour.mode.title)} />{" "}
-                  <span className="sr-only">
-                    {tour.mode.title.toLowerCase()} time:{" "}
-                  </span>
-                  {tour.travel_duration}
-                </div>
-                <div>
-                  <FontAwesomeIcon icon={faBookOpen} />{" "}
-                  <span className="sr-only">Reading time: </span>
-                  {tour.read_duration}
-                </div>
+                {hasTime(tour.travel_duration) && (
+                  <div>
+                    <FontAwesomeIcon icon={modeIcon(tour.mode.title)} />{" "}
+                    <span className="sr-only">
+                      {tour.mode.title.toLowerCase()} time:{" "}
+                    </span>
+                    {tour.travel_duration}
+                  </div>
+                )}
+                {hasTime(tour.read_duration) && (
+                  <div>
+                    <FontAwesomeIcon icon={faBookOpen} />{" "}
+                    <span className="sr-only">Reading time: </span>
+                    {tour.read_duration}
+                  </div>
+                )}
               </>
             ) : (
               <div>UNPUBLISHED</div>
