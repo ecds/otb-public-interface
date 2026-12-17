@@ -24,7 +24,8 @@ export type TTourMedium = {
   caption: string;
   desktop_width: number;
   embed: string | undefined;
-  filename: string;
+  // Not sent for media from Open Geographies.
+  filename: string | undefined;
   files: {
     lqip: string;
     mobile: string;

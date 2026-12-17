@@ -3,6 +3,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useEffect, useState } from "react";
 import { useDeviceContext } from "~/hooks/deviceContext";
 import { altFor } from "~/utils/altText";
+import { mediumTitle } from "~/utils/mediumTitle";
 import AudioMedium from "./AudioMedium";
 import type { TTourMedium } from "~/types";
 
@@ -27,9 +28,9 @@ export const mediumLabel = (
       ? "video"
       : "image";
   const position = count > 1 ? ` ${index + 1} of ${count}` : "";
-  const title =
-    medium.title && medium.title !== medium.filename ? medium.title : "";
-  const details = [title, altFor(medium)].filter(Boolean).join(". ");
+  const details = [mediumTitle(medium), altFor(medium)]
+    .filter(Boolean)
+    .join(". ");
   return `View ${kind}${position}${details ? `: ${details}` : ""}`;
 };
 
@@ -62,6 +63,7 @@ const Medium = ({ medium, onClick, index = 0, count = 1 }: Props) => {
   const { isMobile } = useDeviceContext();
   const src = isMobile ? medium.files.mobile : medium.files.desktop;
   const loaded = useImageLoaded(src);
+  const title = mediumTitle(medium);
   // The inline data URI shows instantly; the lqip URL needs its own request.
   const placeholder = medium.lqip_data ?? medium.files.lqip;
 
@@ -107,12 +109,12 @@ const Medium = ({ medium, onClick, index = 0, count = 1 }: Props) => {
               }
             }}
           >
-            {medium.title && medium.title !== medium.filename && (
+            {title && (
               <div
                 aria-hidden="true"
                 className="w-full bg-black/60 text-white py-1 rounded-md"
               >
-                {medium.title}
+                {title}
               </div>
             )}
           </button>

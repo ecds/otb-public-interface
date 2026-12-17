@@ -74,6 +74,16 @@ describe("Medium", () => {
     expect(screen.queryByTestId("medium-placeholder")).not.toBeInTheDocument();
   });
 
+  it("shows the title over the image, unless it's only a filename", () => {
+    const { rerender } = render(<Medium medium={medium} />);
+    expect(screen.getByText("Garden")).toBeInTheDocument();
+    // As Open Geographies media arrive, without a filename.
+    const og = { ...medium, title: "Fork-Chapel-4", filename: undefined };
+    rerender(<Medium medium={og} />);
+    expect(screen.queryByText("Fork-Chapel-4")).not.toBeInTheDocument();
+    expect(button()).toHaveAccessibleName("View image");
+  });
+
   it("prefers the inline lqip data URI when the API sends one", () => {
     render(
       <Medium
