@@ -26,6 +26,9 @@ export type TTourMedium = {
   embed: string | undefined;
   // Not sent for media from Open Geographies.
   filename: string | undefined;
+  // A number for OpenTour media, the uuid for media from Open Geographies.
+  // Links use it when there is no filename (see mediumLinkKey).
+  id?: number | string | null;
   files: {
     lqip: string;
     mobile: string;

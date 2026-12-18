@@ -16,6 +16,7 @@ import useEmblaCarousel from "embla-carousel-react";
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import { altFor } from "~/utils/altText";
+import { findLinkedMedium } from "~/utils/mediumLink";
 import AudioMedium from "./AudioMedium";
 import CopyMediumLink from "./CopyMediumLink";
 import Embed from "./Embed";
@@ -163,7 +164,7 @@ const Gallery = ({ media, path }: Props) => {
   useEffect(() => {
     const imageParam = searchParams.get("image");
     if (!imageParam || !media) return;
-    const index = media.findIndex((m) => m.filename === imageParam);
+    const index = findLinkedMedium(media, imageParam);
     if (index !== -1) {
       setActiveMedium(index);
       setShowModal(true);
@@ -268,14 +269,13 @@ const Gallery = ({ media, path }: Props) => {
                           <FontAwesomeIcon icon={faArrowUpRightFromSquare} />
                         </a>
                       )}
-                      {/* The link finds the medium by its filename. */}
-                      {medium.filename && (
-                        <CopyMediumLink
-                          filename={medium.filename}
-                          className="text-blue-400 hover:text-blue-300"
-                          path={path ?? ""}
-                        />
-                      )}
+                      {/* The link finds the medium by its filename, or by its
+                          id when it has none. Media with neither get no link. */}
+                      <CopyMediumLink
+                        medium={medium}
+                        className="text-blue-400 hover:text-blue-300"
+                        path={path ?? ""}
+                      />
                     </div>
                   </figure>
                 )}
