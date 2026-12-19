@@ -1,28 +1,32 @@
 import { faCopy } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useEffect, useState } from "react";
+import { mediumLinkKey } from "~/utils/mediumLink";
+import type { TTourMedium } from "~/types";
 
 interface Props {
   className?: string;
-  filename: string;
+  medium: Pick<TTourMedium, "filename" | "id">;
   path: string;
 }
 
+// Renders nothing for a medium with neither a filename nor an id.
 const CopyMediumLink = ({
-  filename,
+  medium,
   className = "text-blue-700 hover:text-blue-900",
   path,
 }: Props) => {
   const [directLink, setDirectLink] = useState<string>();
   const [isCopied, setIsCopied] = useState<boolean>(false);
+  const image = mediumLinkKey(medium);
 
   useEffect(() => {
-    if (!window) return;
+    if (!window || !image) return;
     const { protocol, host } = window.location;
     let { pathname } = window.location;
     if (!pathname.includes(path)) pathname += `/${path}`;
-    setDirectLink(`${protocol}//${host}${pathname}?image=${filename}`);
-  }, [filename, path]);
+    setDirectLink(`${protocol}//${host}${pathname}?image=${image}`);
+  }, [image, path]);
 
   const handleClick = async () => {
     if (!directLink) return;
